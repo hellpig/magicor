@@ -306,7 +306,7 @@ class GameEngine(object):
             if self.doFrame:
                 state.run()
                 pygame.display.flip()
-            self.clock.tick(25)
+            self.clock.tick(30)
             state = next(state)
         
 

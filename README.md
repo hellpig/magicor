@@ -20,14 +20,18 @@ Changes include:
 - improved resource-path handling
 - updated audio initialization
 - Windows launchers and automated smoke tests
-- added descriptions to many `.lvl` files
-- corrected two apparent music-assignment mistakes in the level files
 - replacement of the obsolete PyGTK 2 level editor with a simple Pygame editor
 - removal of the original installation scripts and instructions, because this version is intended to be a lightweight, portable, clone-and-run game
 
 I chose not to provide detailed installation scripts for every operating system. Instead, users are expected to be cool enough to install Python and the required package using the normal method for their system.
 
 On non-Windows systems, the game stores settings and completion records in `~/.magicor/magicor.conf`. This is the one exception to the game being fully self-contained within its project folder. The code could easily be changed to store `magicor.conf` in the launch directory on every operating system, as it already does by default on Windows.
+
+Other issues I fixed:
+
+- added descriptions to many `.lvl` files
+- corrected two apparent music-assignment mistakes in the level files
+- changed `self.clock.tick(25)` to `self.clock.tick(30)` in `~/.magicor/__init__.py` to speed up the game a bit, affecting saved times and not affecting sound and music speed
 
 ## Gameplay
 
