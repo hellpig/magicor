@@ -2,6 +2,8 @@
 
 A Python 3 and Pygame 2 port of **Magicor**, the puzzle-platform game originally created by Peter Gebauer.
 
+> **Looking to play right away?** The upstream repository at [spongeboburu/magicor](https://github.com/spongeboburu/magicor) is also ported to Python 3 and `pygame-ce`, and lets you **[play Magicor directly in your browser](https://spongeboburu.github.io/magicor/)** with nothing to install. The main reason to use this repository instead is its **working Pygame level editor** (the upstream repo's PyGTK 2 editor has not been ported yet), along with the Windows batch launchers.
+
 The original Magicor 1.1 release was written for Python 2 and relied on behavior from older versions of Pygame. In particular, some collision checks no longer worked correctly under Pygame 2, so I used ChatGPT to make this port in 2026.
 
 Magicor is similar in spirit to *Solomon's Key*, but with its own mechanics. Push ice blocks into fires, create and destroy ice with magic, navigate tubes and hazards, and extinguish every fire to complete each level.
@@ -31,7 +33,7 @@ Other issues I fixed:
 
 - added descriptions to many `.lvl` files
 - corrected two apparent music-assignment mistakes in the level files
-- changed `self.clock.tick(25)` to `self.clock.tick(30)` in `~/.magicor/__init__.py` to speed up the game a bit, affecting saved times and not affecting sound and music speed
+- changed `self.clock.tick(25)` to `self.clock.tick(30)` in `magicor/__init__.py` to speed up the game a bit, affecting saved times and not affecting sound and music speed
 
 ## Gameplay
 
@@ -71,18 +73,6 @@ The original artwork was made with GIMP. The original documentation also thanks 
 
 This repository includes a Python 3/Pygame 2 replacement for the original Magicor 1.1 PyGTK 2 level editor. It deliberately keeps the editor simple and follows the original editor's behavior where practical. PyGTK 2 is completely deprecated and no longer supported.
 
-Run the editor from the repository root:
-
-```bash
-python Magicor-LevelEditor.py
-```
-
-To open a level immediately:
-
-```bash
-python Magicor-LevelEditor.py data/levels/forest/forest-01.lvl
-```
-
 The editor uses Pygame for its main window, palette, level display, and editing controls. Tkinter is used only for native open/save/resource file chooser dialogs. Tkinter is included with ordinary Python installations on Windows and the official macOS installer, and is available on most Unix-like systems, although some Linux distributions package it separately. If Tkinter is unavailable, those chooser operations report that they could not open.
 
 The editor uses `data/brushes` and the existing `data/levels/*/brushes` files to construct its palette. The old `data/editor/magicor-editor.glade*` files are not used, so they were removed.
@@ -97,7 +87,7 @@ The editor uses `data/brushes` and the existing `data/levels/*/brushes` files to
 - The erase brush removes the tile and any sprites overlapping that cell.
 - Background and music may be entered as resource names or selected with the `...` buttons.
 
-Toolbar buttons provide new, open, save, save as, undo, grid, wraparound scrolling, and a basic level check. The basic level check verifies that the level has exactly one player and that every placed sprite has a matching editor brush.
+Toolbar buttons provide new, open, save, save as, undo, grid, and wraparound scrolling.
 
 Keyboard shortcuts:
 
@@ -110,7 +100,6 @@ Keyboard shortcuts:
 - `Alt+Arrow`: wrap the level one cell
 - `Delete`: delete the selected sprite
 - `Escape`: cancel text editing or clear sprite selection
-- `F5`: run the basic level check
 
 The game discovers `.lvl` files recursively inside `data/levels/`. Folders beginning with `_` are hidden unless developer mode is enabled. The title stored inside the level, rather than merely the filename, affects its display order.
 
@@ -123,32 +112,47 @@ The editor differs from the original in a few practical ways:
 
 ## Installation
 
+Using a virtual environment (`venv`) is recommended so `pygame-ce` stays isolated from any existing `pygame` installation. My instructions below are for using a virtual environment, but I personally do not create one. You are welcome to use `pygame` instead by editing `requirements.txt` to `pygame>=2.6,<3`.
+
 ### Windows
 
-1. Install a current version of [Python 3](https://www.python.org/downloads/).
+1. Install [Python 3.11 or newer](https://www.python.org/downloads/).
 2. Download or clone this repository.
 3. Open a terminal in the project folder.
 4. Install Pygame:
 
    ```bash
-   python -m pip install -r requirements.txt
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r requirements.txt
    ```
 
-5. Run the game:
+5. Run the game or editor:
 
    ```bash
-   python Magicor.py
+   .venv\Scripts\python Magicor.py
+   ```
+
+   ```bash
+   .venv\Scripts\python Magicor-LevelEditor.py
+   ```
+
+   To open a level in the editor immediately:
+
+   ```bash
+   .venv\Scripts\python Magicor-LevelEditor.py data/levels/forest/forest-01.lvl
    ```
 
 Pygame is the only third-party Python package required. The editor's optional native file choosers use Tkinter, which normally comes with the standard Windows Python installer.
 
 ### Linux and other Unix-like systems
 
-Install Python 3, then install the required Python package and run the game:
+Install Python 3.11 or newer, open a terminal in the project folder (`cd magicor`), then install the required Python package and run the game or editor:
 
 ```bash
-python3 -m pip install -r requirements.txt
-python3 Magicor.py
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python Magicor.py
+.venv/bin/python Magicor-LevelEditor.py
 ```
 
 Tkinter is available on most Unix-like systems but may be packaged separately by your distribution. It is needed only for the editor's native file chooser dialogs, not for running the game or using the rest of the editor.

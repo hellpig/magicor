@@ -115,6 +115,24 @@ class FileDialog:
         except Exception:
             return None
 
+    @staticmethod
+    def confirm_quit() -> bool:
+        try:
+            import tkinter as tk
+            from tkinter import messagebox
+
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            result = messagebox.askyesno(
+                "Unsaved changes",
+                "You have unsaved changes. Quit without saving?",
+            )
+            root.destroy()
+            return bool(result)
+        except Exception:
+            return True
+
 
 class EditorApp:
     BASE_MAP_SIZE = (640, 576)
@@ -324,7 +342,7 @@ class EditorApp:
             current = getattr(target, attribute)
             if isinstance(current, int):
                 try:
-                    value = int(str(value).strip())
+                    value = max(0, min(999, int(str(value).strip())))
                 except ValueError:
                     value = current
             elif current is None and attribute == "id":
@@ -458,7 +476,6 @@ class EditorApp:
             (">", lambda: self.action_scroll(1, 0)),
             ("^", lambda: self.action_scroll(0, -1)),
             ("v", lambda: self.action_scroll(0, 1)),
-            ("Check", self.action_validate),
         ]
         for label, callback in buttons:
             width = 42 if label in ("<", ">", "^", "v") else max(58, self.font.size(label)[0] + 18)
@@ -603,17 +620,20 @@ class EditorApp:
             return self._enum_row(x, y, width, "Direction", brush, "direction", ("right", "left"))
         if isinstance(brush, FireBrush):
             rect = pygame.Rect(x, y, width, 22)
-            self._checkbox(self.screen, rect, "No falling ice", brush.no_falling, lambda: setattr(brush, "no_falling", not brush.no_falling))
+            self._checkbox(self.screen, rect, "No falling", brush.no_falling, lambda: setattr(brush, "no_falling", not brush.no_falling))
             return y + 30
         if isinstance(brush, IceBrush):
-            values = (None, "connect", "connect-right", "connect-left")
-            return self._enum_row(x, y, width, "Connection", brush, "connect", values)
+            if self.selected_sprite:
+                values = (None, "connect", "connect-right", "connect-left")
+                return self._enum_row(x, y, width, "Connection", brush, "connect", values)
+            return y
         if isinstance(brush, LavaBrush):
             rect = pygame.Rect(x, y, width, 22)
             self._checkbox(self.screen, rect, "Dormant", brush.dormant, lambda: setattr(brush, "dormant", not brush.dormant))
             return y + 30
         if isinstance(brush, TubeBrush):
-            y = self._enum_row(x, y, width, "Direction", brush, "direction", TubeBrush.DIRECTIONS)
+            if self.selected_sprite:
+                y = self._enum_row(x, y, width, "Direction", brush, "direction", TubeBrush.DIRECTIONS)
             rect = pygame.Rect(x, y + 16, width, 27)
             self._text_field(self.screen, rect, "Tube ID", "brush", brush, "id", brush.id)
             return y + 52
@@ -688,10 +708,17 @@ class EditorApp:
             lambda: setattr(target, attribute, max(minimum, int(getattr(target, attribute)) - 1)),
             small=True,
         )
+        active = self.active_text == ("brush", target, attribute)
+        shown = self.active_text_value if active else str(value)
         pygame.draw.rect(self.screen, (40, 42, 46), middle)
-        pygame.draw.rect(self.screen, BORDER, middle, 1)
-        text = self._text(str(value), TEXT, small=True)
-        self.screen.blit(text, text.get_rect(center=middle.center))
+        pygame.draw.rect(self.screen, ACCENT if active else BORDER, middle, 2 if active else 1)
+        text = self._text(shown, TEXT, small=True)
+        text_rect = text.get_rect(center=middle.center)
+        self.screen.blit(text, text_rect)
+        if active and (pygame.time.get_ticks() // 500) % 2 == 0:
+            cursor_x = min(middle.right - 4, text_rect.right + 1)
+            pygame.draw.line(self.screen, TEXT, (cursor_x, middle.y + 4), (cursor_x, middle.bottom - 4))
+        self.text_targets.append((middle.copy(), "brush", target, attribute))
         self._button(
             self.screen,
             right,
@@ -871,13 +898,6 @@ class EditorApp:
         direction = {(1, 0): "right", (-1, 0): "left", (0, 1): "down", (0, -1): "up"}[(dx, dy)]
         self.set_status(f"Wrapped the level one cell {direction}.")
 
-    def action_validate(self) -> None:
-        issues = self.document.validate()
-        if issues:
-            self.set_status("; ".join(issues[:3]), 10)
-        else:
-            self.set_status("No basic level-structure problems found.")
-
     def apply_sprite_properties(self) -> None:
         self._commit_text()
         if not self.selected_sprite or not self.sprite_edit_brush:
@@ -1023,13 +1043,12 @@ class EditorApp:
         elif event.key == pygame.K_ESCAPE:
             self.selected_sprite = None
             self.sprite_edit_brush = None
-        elif event.key == pygame.K_F5:
-            self.action_validate()
 
     def handle_event(self, event: pygame.event.Event) -> None:
         if event.type == pygame.QUIT:
             self._commit_text()
-            self.running = False
+            if not self.document.dirty or FileDialog.confirm_quit():
+                self.running = False
         elif event.type == pygame.VIDEORESIZE:
             width = max(self.MIN_WINDOW[0], event.w)
             height = max(self.MIN_WINDOW[1], event.h)

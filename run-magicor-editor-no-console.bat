@@ -1,3 +1,7 @@
 @echo off
 cd /d "%~dp0"
-start "" pyw -3 Magicor-LevelEditor.py
+if exist ".venv\Scripts\pythonw.exe" (
+    start "" ".venv\Scripts\pythonw.exe" Magicor-LevelEditor.py
+) else (
+    start "" pyw -3 Magicor-LevelEditor.py
+)

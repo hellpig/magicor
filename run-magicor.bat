@@ -1,4 +1,8 @@
 @echo off
 cd /d "%~dp0"
-py -3 Magicor.py
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" Magicor.py
+) else (
+    py -3 Magicor.py
+)
 if errorlevel 1 pause

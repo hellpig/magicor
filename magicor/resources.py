@@ -46,11 +46,22 @@ class Resources(object):
         self._level = {}
         print("resources using paths: %s"%", ".join(paths))
 
+    def _loadLevelResource(self, key):
+        res = self._loadSomething(key, self._loadImage, False)
+        if res is None:
+            res = self._loadSomething(key, self._loadSound, False)
+        if res is not None:
+            self._level[key] = res
+        return res
+
     def __getitem__(self, key):
         if key in self._level:
             return self._level[key]
         elif key in self._resources:
             return self._resources[key]
+        res = self._loadLevelResource(key)
+        if res is not None:
+            return res
         raise ResourceNotFound(key)
 
     def get(self, key, default = None):
@@ -211,7 +222,10 @@ class Resources(object):
         self._defaultTile = surface
 
     def getTile(self, name):
-        return self.get(name, self._defaultTile)
+        tile = self.get(name)
+        if tile is None:
+            tile = self._loadLevelResource(name)
+        return tile if tile is not None else self._defaultTile
 
     def loadLevelData(self):
         ret = []
