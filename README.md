@@ -2,7 +2,7 @@
 
 A Python 3 and Pygame 2 port of **Magicor**, the puzzle-platform game originally created by Peter Gebauer.
 
-> **Looking to play right away?** The upstream repository at [spongeboburu/magicor](https://github.com/spongeboburu/magicor) is also ported to Python 3 and `pygame-ce`, and lets you **[play Magicor directly in your browser](https://spongeboburu.github.io/magicor/)** with nothing to install. The main reason to use this repository instead is its **working Pygame level editor** (the upstream repo's PyGTK 2 editor has not been ported yet), along with the Windows batch launchers.
+> **Looking to play right away?** The upstream repository at [spongeboburu/magicor](https://github.com/spongeboburu/magicor) is also ported to Python 3 and `pygame-ce`, and also lets you **[play Magicor directly in your browser](https://spongeboburu.github.io/magicor/)** with nothing to install. My repository remains available because the upstream repository changed the penguin's speed and other game mechanics, which might affect how some of the levels can be played.
 
 The original Magicor 1.1 release was written for Python 2 and relied on behavior from older versions of Pygame. In particular, some collision checks no longer worked correctly under Pygame 2, so I used ChatGPT to make this port in 2026.
 
@@ -112,7 +112,7 @@ The editor differs from the original in a few practical ways:
 
 ## Installation
 
-Using a virtual environment (`venv`) is recommended so `pygame-ce` stays isolated from any existing `pygame` installation. My instructions below are for using a virtual environment, but I personally do not create one. You are welcome to use `pygame` instead by editing `requirements.txt` to `pygame>=2.6,<3`.
+Using a virtual environment (`venv`) is recommended so that `pygame-ce` stays isolated from any existing `pygame` installation, though `pygame` will likely not be installed in later Python versions. My instructions below are for using a virtual environment, but I personally do not create one. You are welcome to use `pygame` instead by editing `requirements.txt` to `pygame>=2.6,<3`, which may be required for older versions of Python 3.
 
 ### Windows
 

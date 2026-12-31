@@ -24,13 +24,11 @@ class DataParser(object):
         lc = 1
         for line in lines:
             if line.strip():
-                spl = [l.strip() for l in line.split(" ", 1)]
+                spl = [l.strip() for l in line.strip().split(" ", 1)]
                 if not spl[0].startswith("#"):
-                    if len(spl) == 2:
-                        command, rest = spl
-                        self.handle(command, rest, lc)
-                    else:
-                        warnings.warn("invalid data on lin %d"%lc)
+                    command = spl[0]
+                    rest = spl[1] if len(spl) == 2 else ""
+                    self.handle(command, rest, lc)
             # end line-empty test
             lc += 1
 
